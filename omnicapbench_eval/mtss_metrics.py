@@ -88,9 +88,9 @@ def valid_range(value: Any) -> Optional[List[float]]:
         return None
     try:
         start, end = float(value[0]), float(value[1])
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None
-    if end < start:
+    if not math.isfinite(start) or not math.isfinite(end) or end < start:
         return None
     return [start, end]
 
