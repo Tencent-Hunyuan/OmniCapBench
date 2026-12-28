@@ -968,6 +968,12 @@ def aggregate(per_video: List[Dict[str, Any]]) -> Dict[str, Dict[str, float]]:
     return out
 
 
+def detail_output_path(output_path: str) -> str:
+    """Keep the detail file beside the summary, including for extensionless paths."""
+    stem, suffix = os.path.splitext(output_path)
+    return (stem if suffix.lower() == ".json" else os.fspath(output_path)) + "_detail.jsonl"
+
+
 def evaluate_batch(gt_path: str, pred_path: str, output_path: Optional[str] = None,
                     workers: int = 1) -> Dict[str, Any]:
     gt_rows = load_jsonl(gt_path)
@@ -1079,7 +1085,7 @@ def evaluate_batch(gt_path: str, pred_path: str, output_path: Optional[str] = No
         os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
         with open(output_path, "w", encoding="utf-8") as f:
             json.dump(summary, f, ensure_ascii=False, indent=2)
-        detail_path = output_path.replace(".json", "_detail.jsonl")
+        detail_path = detail_output_path(output_path)
         with open(detail_path, "w", encoding="utf-8") as f:
             for row in per_video:
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")

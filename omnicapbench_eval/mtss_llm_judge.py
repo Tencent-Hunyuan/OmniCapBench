@@ -30,6 +30,7 @@ from .mtss_metrics import (
     EPS,
     canonicalize_caption,
     detail_description,
+    detail_output_path,
     f1_score,
     load_jsonl,
     match_references,
@@ -824,7 +825,7 @@ def run_llm_judge(gt_path: str, pred_path: str, output_path: str,
     logger.info(f"  LLM_subshot_recall:          {sum(1 for t in all_tasks if t['dimension'] == 'LLM_subshot_recall')}")
     logger.info(f"  LLM_shot_fact:  {sum(1 for t in all_tasks if t['dimension'] == 'LLM_shot_fact')}")
 
-    detail_path = output_path.replace(".json", "_detail.jsonl")
+    detail_path = detail_output_path(output_path)
     os.makedirs(os.path.dirname(detail_path) or ".", exist_ok=True)
 
     def _task_key(task: dict) -> str:
